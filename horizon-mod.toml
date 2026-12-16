@@ -1,0 +1,65 @@
+id = "waveycapes"
+name = "WaveyCapes"
+version = "1.11.3"
+description = "The cape shouldn't be a static slab!"
+authors = ["tr7zw"]
+license = "tr7zw Protective License"
+homepage = "https://modrinth.com/mod/wavey-capes"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[ported_from]
+id = "waveycapes"
+version = "1.11.3"
+license = "tr7zw Protective License"
+url = "https://modrinth.com/mod/wavey-capes"
+
+[native]
+game = "26.3"
+horizon = "11cd4438f756aa5ed1fb90802dfde0cf7a9e38be"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+[[native.mixin]]
+id = "tick_capes"
+target = "horizon_client::game::perspective::Game<'_>::tick_player_model"
+kind = "RETURN"
+helper = "src/mixins/tick_capes.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "value", ty = "()", value = "$value" },
+]
+
+[[native.mixin]]
+id = "render_cape"
+target = "horizon_client::game::perspective::Game<'_>::player_cape_geometry"
+kind = "BEFORE_CALL"
+cancellable = true
+selector = "horizon_client::mobs::render::cape"
+require = 1
+ordinal = 0
+helper = "src/mixins/render_cape.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "m", ty = "&Mob", value = "m" },
+    { name = "alpha", ty = "f32", value = "partial" },
+    { name = "base", ty = "&::glam::Mat4", value = "$local_ref:base:0" },
+    { name = "light", ty = "u32", value = "light" },
+    { name = "out", ty = "&mut ::std::vec::Vec<::horizon_client_render::render_geometry::Vertex>", value = "&mut *out" },
+]
+
+[[native.mixin]]
+id = "elytra_angles"
+target = "horizon_client::game::perspective::Game<'_>::player_elytra_geometry"
+kind = "AFTER_CALL"
+selector = "m.extra.elytra.angles"
+require = 1
+ordinal = 0
+result = "[f32; 3]"
+helper = "src/mixins/elytra_angles.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "m", ty = "&Mob", value = "m" },
+    { name = "alpha", ty = "f32", value = "partial" },
+    { name = "angles", ty = "&mut [f32; 3]", value = "$result_mut" },
+]
